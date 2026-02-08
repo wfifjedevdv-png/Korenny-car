@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Korenny Car | Login</title>
+
+  <style>
+    :root{
+      --primary:#0ea5e9;
+      --dark:#0f172a;
+      --light:#f8fafc;
+      --accent:#22c55e;
+      --danger:#ef4444;
+    }
+
+    *{box-sizing:border-box;font-family:system-ui}
+    body{
+      margin:0;
+      min-height:100vh;
+      background:linear-gradient(120deg,var(--dark),#020617);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      color:var(--light);
+    }
+
+    .container{
+      width:100%;
+      max-width:420px;
+      background:rgba(255,255,255,0.06);
+      backdrop-filter:blur(14px);
+      border-radius:18px;
+      padding:28px;
+      box-shadow:0 20px 60px rgba(0,0,0,.4);
+    }
+
+    h1{text-align:center;margin-bottom:8px;font-size:26px}
+    .subtitle{text-align:center;opacity:.8;margin-bottom:22px;font-size:14px}
+
+    .lang-switch{
+      display:flex;
+      justify-content:center;
+      gap:10px;
+      margin-bottom:18px;
+    }
+
+    .lang-switch button{
+      background:transparent;
+      border:1px solid rgba(255,255,255,.3);
+      color:#fff;
+      padding:6px 12px;
+      border-radius:999px;
+      cursor:pointer;
+    }
+    .lang-switch button.active{background:var(--primary)}
+
+    .tabs{display:flex;gap:10px;margin-bottom:18px}
+    .tabs button{
+      flex:1;
+      padding:10px;
+      border:none;
+      border-radius:10px;
+      background:#020617;
+      color:#fff;
+      cursor:pointer;
+    }
+    .tabs button.active{background:var(--primary)}
+
+    .form-group{margin-bottom:14px}
+    .form-group label{display:block;margin-bottom:6px;font-size:13px}
+    .form-group input{
+      width:100%;
+      padding:12px;
+      border-radius:10px;
+      border:none;
+      background:#020617;
+      color:#fff;
+    }
+
+    .submit-btn{
+      width:100%;
+      padding:12px;
+      border:none;
+      border-radius:12px;
+      background:linear-gradient(135deg,var(--primary),#38bdf8);
+      color:#fff;
+      cursor:pointer;
+      margin-top:10px;
+    }
+
+    .msg{text-align:center;margin-top:10px}
+    .msg.error{color:var(--danger)}
+    .msg.success{color:var(--accent)}
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+  <h1>Korenny Car</h1>
+  <div class="subtitle">منصة سيارات احترافية</div>
+
+  <div class="lang-switch">
+    <button class="active">AR</button>
+    <button>EN</button>
+    <button>FR</button>
+  </div>
+
+  <div class="tabs">
+    <button id="loginTab" class="active" onclick="showLogin()">تسجيل دخول</button>
+    <button id="registerTab" onclick="showRegister()">إنشاء حساب</button>
+  </div>
+
+  <!-- Login -->
+  <form id="loginForm">
+    <div class="form-group">
+      <label>اسم المستخدم</label>
+      <input id="loginUser" required>
+    </div>
+    <div class="form-group">
+      <label>كلمة المرور</label>
+      <input type="password" id="loginPass" required>
+    </div>
+    <button class="submit-btn">دخول</button>
+    <div id="loginMsg" class="msg"></div>
+  </form>
+
+  <!-- Register -->
+  <form id="registerForm" style="display:none">
+    <div class="form-group">
+      <label>اسم المستخدم</label>
+      <input id="regUser" required>
+    </div>
+    <div class="form-group">
+      <label>كلمة المرور</label>
+      <input type="password" id="regPass" required>
+    </div>
+    <button class="submit-btn">إنشاء</button>
+    <div id="registerMsg" class="msg"></div>
+  </form>
+</div>
+
+<script>
+function showLogin(){
+  loginForm.style.display="block";
+  registerForm.style.display="none";
+  loginTab.classList.add("active");
+  registerTab.classList.remove("active");
+}
+
+function showRegister(){
+  loginForm.style.display="none";
+  registerForm.style.display="block";
+  registerTab.classList.add("active");
+  loginTab.classList.remove("active");
+}
+
+/* ===== LOGIN ===== */
+loginForm.onsubmit = e=>{
+  e.preventDefault();
+
+  const user = loginUser.value.trim();
+  const pass = loginPass.value.trim();
+
+  /* أدمن السيارات */
+  if(user==="mouhamed" && pass==="Lm2007tt"){
+    localStorage.setItem("currentUser",user);
+    localStorage.setItem("role","admin-cars");
+    location.href="admin.html";
+    return;
+  }
+
+  /* أدمن المستخدمين */
+  if(user==="sidi" && pass==="Lm2007tt"){
+    localStorage.setItem("currentUser",user);
+    localStorage.setItem("role","admin-users");
+    location.href="admin-users.html";
+    return;
+  }
+
+  /* مستخدم عادي */
+  if(localStorage.getItem("user_"+user)===pass){
+    localStorage.setItem("currentUser",user);
+    localStorage.setItem("role","user");
+    location.href="index.html";
+  }else{
+    loginMsg.textContent="بيانات غير صحيحة";
+    loginMsg.className="msg error";
+  }
+};
+
+/* ===== REGISTER ===== */
+registerForm.onsubmit = e=>{
+  e.preventDefault();
+
+  const user = regUser.value.trim();
+  const pass = regPass.value.trim();
+
+  localStorage.setItem("user_"+user,pass);
+  localStorage.setItem("currentUser",user);
+  localStorage.setItem("role","user");
+
+  location.href="index.html";
+};
+</script>
+
+</body>
+</html>

@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>Korenny Car | Cart</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --bg:#0f172a;
+  --card:#020617;
+  --primary:#0ea5e9;
+  --red:#ef4444;
+  --green:#22c55e;
+}
+
+*{box-sizing:border-box;font-family:'Cairo',system-ui}
+
+body{
+  margin:0;
+  background:var(--bg);
+  color:#fff;
+}
+
+/* ===== Header ===== */
+header{
+  background:var(--card);
+  padding:14px 20px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+.back{
+  cursor:pointer;
+  color:var(--primary);
+  font-weight:bold;
+}
+
+h1{
+  margin:0;
+  font-size:18px;
+}
+
+/* ===== Cart ===== */
+.cart{
+  padding:20px;
+  display:grid;
+  gap:16px;
+}
+
+.item{
+  background:var(--card);
+  border-radius:14px;
+  display:flex;
+  gap:14px;
+  overflow:hidden;
+}
+
+.item img{
+  width:120px;
+  object-fit:cover;
+}
+
+.item-body{
+  padding:12px;
+  flex:1;
+}
+
+.item-body h3{
+  margin:0 0 4px;
+}
+
+.badge{
+  display:inline-block;
+  padding:4px 10px;
+  border-radius:999px;
+  font-size:12px;
+  margin:6px 0;
+}
+
+.available{background:var(--green)}
+.reserved{background:var(--red)}
+
+.actions{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-top:8px;
+}
+
+.remove{
+  cursor:pointer;
+  color:var(--red);
+  font-size:14px;
+}
+
+.whatsapp{
+  color:#25D366;
+  text-decoration:none;
+  font-weight:bold;
+}
+
+.empty{
+  text-align:center;
+  opacity:.7;
+  margin-top:40px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <span class="back" onclick="goBack()">⬅ رجوع</span>
+  <h1>🛒 عربة التسوق</h1>
+</header>
+
+<div class="cart" id="cart"></div>
+
+<script>
+function loadCart(){
+  return JSON.parse(localStorage.getItem("cart") || "[]");
+}
+function saveCart(cart){
+  localStorage.setItem("cart",JSON.stringify(cart));
+}
+
+const box = document.getElementById("cart");
+
+function render(){
+  const cart = loadCart();
+  box.innerHTML="";
+
+  if(cart.length===0){
+    box.innerHTML = "<div class='empty'>العربة فارغة</div>";
+    return;
+  }
+
+  cart.forEach((c,i)=>{
+    box.innerHTML += `
+    <div class="item">
+      <img src="${c.image}">
+      <div class="item-body">
+        <h3>${c.name}</h3>
+        <small>${c.brand}</small><br>
+        <b>${c.price}</b><br>
+
+        <span class="badge ${c.status}">
+          ${c.status==="available"?"متاح":"محجوز"}
+        </span>
+
+        <div class="actions">
+          <span class="remove" onclick="removeItem(${i})">🗑 حذف</span>
+          <a class="whatsapp" href="https://wa.me/33080322" target="_blank">تواصل</a>
+        </div>
+      </div>
+    </div>`;
+  });
+}
+
+function removeItem(index){
+  const cart = loadCart();
+  cart.splice(index,1);
+  saveCart(cart);
+  render();
+}
+
+function goBack(){
+  location.href="index.html";
+}
+
+render();
+</script>
+
+</body>
+</html>

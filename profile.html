@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>Korenny Car | Profile</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+
+<style>
+*{box-sizing:border-box;font-family:'Cairo',system-ui}
+
+body{
+  margin:0;
+  background:#0f172a;
+  color:#fff;
+}
+
+/* Header */
+header{
+  background:#020617;
+  padding:14px 20px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+.back{
+  cursor:pointer;
+  color:#0ea5e9;
+  font-weight:bold;
+}
+
+/* Profile */
+.container{
+  max-width:420px;
+  margin:40px auto;
+  background:#020617;
+  padding:24px;
+  border-radius:18px;
+  text-align:center;
+}
+
+.avatar{
+  width:120px;
+  height:120px;
+  border-radius:50%;
+  background:#0ea5e9;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:42px;
+  font-weight:bold;
+  margin:auto;
+  overflow:hidden;
+}
+
+.avatar img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
+
+h2{margin:14px 0 6px}
+
+input[type=file]{
+  display:none;
+}
+
+.upload{
+  display:inline-block;
+  margin-top:14px;
+  padding:10px 18px;
+  border-radius:12px;
+  background:#0ea5e9;
+  cursor:pointer;
+}
+
+.logout{
+  margin-top:20px;
+  background:#ef4444;
+  border:none;
+  color:#fff;
+  padding:10px;
+  border-radius:12px;
+  width:100%;
+  cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <span class="back" onclick="goBack()">⬅ رجوع</span>
+  <strong>الملف الشخصي</strong>
+</header>
+
+<div class="container">
+  <div class="avatar" id="avatar"></div>
+  <h2 id="username"></h2>
+
+  <label class="upload">
+    📷 تغيير صورة البروفايل
+    <input type="file" accept="image/*" onchange="upload(this)">
+  </label>
+
+  <button class="logout" onclick="logout()">تسجيل الخروج</button>
+</div>
+
+<script>
+const user = localStorage.getItem("currentUser");
+
+if(!user){
+  location.href="login.html";
+}
+
+const avatar = document.getElementById("avatar");
+const username = document.getElementById("username");
+
+username.textContent = user;
+
+/* Load avatar */
+const saved = localStorage.getItem("avatar_"+user);
+if(saved){
+  avatar.innerHTML = `<img src="${saved}">`;
+}else{
+  avatar.textContent = user[0].toUpperCase();
+}
+
+/* Upload */
+function upload(input){
+  const file = input.files[0];
+  if(!file) return;
+
+  const reader = new FileReader();
+  reader.onload = ()=>{
+    localStorage.setItem("avatar_"+user, reader.result);
+    avatar.innerHTML = `<img src="${reader.result}">`;
+  };
+  reader.readAsDataURL(file);
+}
+
+function logout(){
+  localStorage.removeItem("currentUser");
+  location.href="login.html";
+}
+
+function goBack(){
+  history.back();
+}
+</script>
+
+</body>
+</html>

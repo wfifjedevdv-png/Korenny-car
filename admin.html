@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>Korenny Car | Admin</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --bg:#0f172a;
+  --card:#020617;
+  --primary:#0ea5e9;
+  --green:#22c55e;
+  --red:#ef4444;
+}
+
+*{
+  box-sizing:border-box;
+  font-family:'Cairo',system-ui;
+}
+
+body{
+  margin:0;
+  background:var(--bg);
+  color:#fff;
+}
+
+header{
+  background:var(--card);
+  padding:15px 20px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+header a{
+  color:var(--primary);
+  text-decoration:none;
+}
+
+.container{
+  max-width:1000px;
+  margin:auto;
+  padding:20px;
+}
+
+.card{
+  background:var(--card);
+  border-radius:18px;
+  padding:20px;
+  margin-bottom:25px;
+}
+
+input,select,button{
+  width:100%;
+  padding:12px;
+  margin-top:10px;
+  border:none;
+  border-radius:12px;
+  background:#020617;
+  color:#fff;
+  font-size:14px;
+}
+
+button{
+  background:linear-gradient(135deg,var(--primary),#38bdf8);
+  cursor:pointer;
+}
+
+.cars{
+  display:grid;
+  gap:15px;
+}
+
+.car{
+  display:flex;
+  gap:15px;
+  background:#020617;
+  padding:15px;
+  border-radius:14px;
+  align-items:center;
+}
+
+.car img{
+  width:110px;
+  height:80px;
+  object-fit:cover;
+  border-radius:12px;
+}
+
+.badge{
+  padding:4px 12px;
+  border-radius:999px;
+  font-size:12px;
+}
+
+.available{background:var(--green)}
+.reserved{background:var(--red)}
+
+.actions button{
+  background:#020617;
+  border:1px solid #334155;
+  margin-top:6px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h2>لوحة تحكم الأدمن</h2>
+  <a href="index.html">⬅ رجوع</a>
+</header>
+
+<div class="container">
+
+<div class="card">
+  <h3>➕ إضافة / تعديل سيارة</h3>
+  <form id="carForm">
+    <input id="name" placeholder="اسم السيارة" required>
+    <input id="price" placeholder="السعر" required>
+
+    <select id="brand">
+      <option value="Toyota">Toyota</option>
+      <option value="Nissan">Nissan</option>
+      <option value="BMW">BMW</option>
+    </select>
+
+    <input type="file" id="image" accept="image/*">
+    <button type="submit">حفظ السيارة</button>
+  </form>
+</div>
+
+<div class="card">
+  <h3>🚗 السيارات</h3>
+  <div id="cars" class="cars"></div>
+</div>
+
+</div>
+
+<script>
+let cars = JSON.parse(localStorage.getItem("cars") || "[]");
+let editIndex = null;
+const carsBox = document.getElementById("cars");
+
+function save(){
+  localStorage.setItem("cars", JSON.stringify(cars));
+  render();
+}
+
+function render(){
+  carsBox.innerHTML="";
+  cars.forEach((c,i)=>{
+    carsBox.innerHTML+=`
+      <div class="car">
+        <img src="${c.image}">
+        <div style="flex:1">
+          <b>${c.name}</b><br>
+          <small>${c.brand}</small><br>
+          <span>${c.price}</span><br>
+          <span class="badge ${c.status}">
+            ${c.status==="available"?"متاح":"محجوز"}
+          </span>
+        </div>
+        <div class="actions">
+          <button onclick="editCar(${i})">تعديل</button>
+          <button onclick="toggle(${i})">حجز/فك</button>
+          <button onclick="del(${i})">حذف</button>
+        </div>
+      </div>
+    `;
+  });
+}
+
+function toggle(i){
+  cars[i].status = cars[i].status==="available"?"reserved":"available";
+  save();
+}
+
+function del(i){
+  if(confirm("حذف السيارة؟")){
+    cars.splice(i,1);
+    save();
+  }
+}
+
+function editCar(i){
+  const c=cars[i];
+  name.value=c.name;
+  price.value=c.price;
+  brand.value=c.brand;
+  editIndex=i;
+}
+
+carForm.onsubmit = e=>{
+  e.preventDefault();
+  const file = image.files[0];
+
+  if(file){
+    const reader = new FileReader();
+    reader.onload = ()=>{
+      saveCar(reader.result);
+    };
+    reader.readAsDataURL(file);
+  }else{
+    saveCar(editIndex!==null?cars[editIndex].image:null);
+  }
+};
+
+function saveCar(img){
+  const data={
+    name:name.value,
+    price:price.value,
+    brand:brand.value,
+    image:img,
+    status:"available"
+  };
+
+  if(editIndex!==null){
+    cars[editIndex]={...cars[editIndex],...data};
+    editIndex=null;
+  }else{
+    cars.push(data);
+  }
+
+  carForm.reset();
+  save();
+}
+
+render();
+</script>
+
+</body>
+</html>

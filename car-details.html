@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>Korenny Car | Details</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --bg:#0f172a;
+  --card:#020617;
+  --primary:#0ea5e9;
+  --green:#22c55e;
+}
+
+*{box-sizing:border-box;font-family:'Cairo',system-ui}
+
+body{
+  margin:0;
+  background:var(--bg);
+  color:#fff;
+}
+
+/* Header */
+header{
+  background:var(--card);
+  padding:14px 20px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+.back{
+  cursor:pointer;
+  color:var(--primary);
+  font-weight:bold;
+}
+
+/* Content */
+.container{
+  padding:20px;
+  max-width:900px;
+  margin:auto;
+}
+
+/* Gallery */
+.gallery{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(150px,1fr));
+  gap:10px;
+  margin-bottom:16px;
+}
+
+.gallery img{
+  width:100%;
+  height:140px;
+  object-fit:cover;
+  border-radius:14px;
+  cursor:pointer;
+  transition:.3s;
+}
+.gallery img:hover{transform:scale(1.05)}
+
+.single-img{
+  width:100%;
+  border-radius:18px;
+  margin-bottom:16px;
+}
+
+/* Badge */
+.badge{
+  display:inline-block;
+  padding:4px 12px;
+  border-radius:999px;
+  font-size:12px;
+  background:var(--green);
+}
+
+/* Actions */
+.actions{
+  display:flex;
+  gap:10px;
+  margin:16px 0;
+  flex-wrap:wrap;
+}
+
+.actions button{
+  flex:1;
+  padding:10px;
+  border:none;
+  border-radius:12px;
+  background:var(--primary);
+  color:#fff;
+  cursor:pointer;
+  font-size:14px;
+}
+
+.whatsapp{
+  background:#25D366!important;
+}
+
+/* Rating */
+.stars span{
+  font-size:22px;
+  cursor:pointer;
+  color:#555;
+}
+.stars span.active{color:gold}
+
+/* Comments */
+.comments{
+  margin-top:30px;
+}
+
+.comment{
+  background:var(--card);
+  padding:12px;
+  border-radius:12px;
+  margin-bottom:10px;
+}
+
+.comment small{
+  opacity:.6;
+  font-size:12px;
+}
+
+textarea{
+  width:100%;
+  background:var(--card);
+  border:none;
+  border-radius:12px;
+  padding:12px;
+  color:#fff;
+  margin-top:10px;
+  resize:none;
+}
+
+/* Lightbox */
+.lightbox{
+  display:none;
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,.9);
+  justify-content:center;
+  align-items:center;
+  z-index:9999;
+}
+
+.lightbox img{
+  max-width:90%;
+  max-height:85%;
+  border-radius:16px;
+}
+
+.lightbox span{
+  position:absolute;
+  top:20px;
+  right:25px;
+  font-size:32px;
+  cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <span class="back" onclick="goBack()">⬅ رجوع</span>
+  <strong>تفاصيل السيارة</strong>
+</header>
+
+<div class="container" id="content"></div>
+
+<!-- Lightbox -->
+<div class="lightbox" id="lightbox" onclick="closeLightbox()">
+  <span>✖</span>
+  <img id="lightboxImg">
+</div>
+
+<script>
+const car = JSON.parse(localStorage.getItem("carDetails"));
+const user = localStorage.getItem("currentUser") || "مستخدم";
+const box = document.getElementById("content");
+
+if(!car){
+  box.innerHTML="<p>لا توجد بيانات</p>";
+}else{
+  render();
+}
+
+function render(){
+  const comments = JSON.parse(localStorage.getItem("comments_"+car.id) || "[]");
+  const images = car.images && car.images.length ? car.images : [car.image];
+
+  box.innerHTML = `
+    ${images.length > 1 ? `
+      <div class="gallery">
+        ${images.map(img=>`<img src="${img}" onclick="openLightbox('${img}')">`).join("")}
+      </div>
+    ` : `
+      <img src="${images[0]}" class="single-img">
+    `}
+
+    <h2>${car.name}</h2>
+    <small>${car.brand}</small><br><br>
+    <b>${car.price}</b><br><br>
+
+    <span class="badge">${car.status==="available"?"متاح":"محجوز"}</span>
+
+    <div class="actions">
+      <button onclick="addToCart()">➕ إضافة للعربة</button>
+      <button class="whatsapp" onclick="openWhats()">📲 واتساب</button>
+    </div>
+
+    <h3>⭐ التقييم</h3>
+    <div class="stars">
+      ${[1,2,3,4,5].map(i=>`<span onclick="rate(${i})" id="s${i}">★</span>`).join("")}
+    </div>
+
+    <div class="comments">
+      <h3>💬 التعليقات</h3>
+
+      ${comments.map(c=>`
+        <div class="comment">
+          <b>${c.user}</b><br>
+          ${c.text}<br>
+          <small>${c.time}</small>
+        </div>
+      `).join("")}
+
+      <textarea id="commentText" placeholder="اكتب تعليقك..."></textarea>
+      <button style="margin-top:8px" onclick="addComment()">إرسال</button>
+    </div>
+  `;
+}
+
+/* Logic */
+function goBack(){ location.href="index.html"; }
+
+function addToCart(){
+  const cart = JSON.parse(localStorage.getItem("cart") || "[]");
+  if(cart.find(c=>c.id===car.id)){
+    alert("موجودة بالفعل في العربة"); return;
+  }
+  cart.push(car);
+  localStorage.setItem("cart",JSON.stringify(cart));
+  alert("تمت الإضافة للعربة");
+}
+
+function openWhats(){
+  window.open("https://wa.me/33080322","_blank");
+}
+
+function addComment(){
+  const text = document.getElementById("commentText").value.trim();
+  if(!text) return;
+
+  const comments = JSON.parse(localStorage.getItem("comments_"+car.id) || "[]");
+  comments.push({
+    user:user,
+    text:text,
+    time:new Date().toLocaleString()
+  });
+  localStorage.setItem("comments_"+car.id,JSON.stringify(comments));
+  render();
+}
+
+function rate(n){
+  for(let i=1;i<=5;i++){
+    document.getElementById("s"+i).classList.toggle("active",i<=n);
+  }
+}
+
+/* Lightbox */
+function openLightbox(src){
+  document.getElementById("lightboxImg").src = src;
+  document.getElementById("lightbox").style.display="flex";
+}
+function closeLightbox(){
+  document.getElementById("lightbox").style.display="none";
+}
+</script>
+
+</body>
+</html>
